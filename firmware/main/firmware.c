@@ -1,5 +1,5 @@
 #include "wifi.h"
-#include "rainbow.h"
+#include "web_server.h"
 
 #include "esp_err.h"
 #include "nvs_flash.h"
@@ -18,5 +18,5 @@ void app_main(void)
     ESP_ERROR_CHECK(ret);
 
     wifi_init();
-    rainbow_start();
+    web_server_start();
 }
