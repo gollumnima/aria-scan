@@ -1,0 +1,45 @@
+# ============================================
+# ARIA Scan
+# ESP-IDF / VS Code / OS
+# ============================================
+
+# ESP-IDF build
+firmware/build/
+build/
+
+# ESP-IDF local configuration
+# menuconfig에서 입력한 Wi-Fi SSID / Username / Password 포함 가능
+firmware/sdkconfig
+firmware/sdkconfig.old
+sdkconfig
+sdkconfig.old
+
+# Managed components
+firmware/managed_components/
+managed_components/
+
+# VS Code local settings
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+.claude

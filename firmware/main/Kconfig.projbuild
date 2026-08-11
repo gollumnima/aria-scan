@@ -1,0 +1,15 @@
+menu "ARIA Wi-Fi Configuration"
+
+config ARIA_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+
+config ARIA_WIFI_USERNAME
+    string "Wi-Fi Username"
+    default ""
+
+config ARIA_WIFI_PASSWORD
+    string "Wi-Fi Password"
+    default ""
+
+endmenu
