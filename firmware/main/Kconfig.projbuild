@@ -12,4 +12,9 @@ config ARIA_WIFI_PASSWORD
     string "Wi-Fi Password"
     default ""
 
+config ARIA_API_URL
+    string "ARIA API URL"
+    help
+        Backend API endpoint for ARIA Scan measurements.
+
 endmenu
