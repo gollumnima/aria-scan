@@ -28,10 +28,11 @@ def create_measurement(
     authorization: str | None = Header(default=None),
 ):
     expected_token = f"Bearer {API_TOKEN}"
+    
     print("Authorization received:", authorization is not None)
-print("Authorization length:", len(authorization) if authorization else 0)
-print("Expected auth length:", len(expected_token))
-print("Authorization matches:", authorization == expected_token)
+    print("Authorization length:", len(authorization) if authorization else 0)
+    print("Expected auth length:", len(expected_token))
+    print("Authorization matches:", authorization == expected_token)
 
     if not API_TOKEN:
         raise HTTPException(
