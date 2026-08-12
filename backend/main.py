@@ -6,6 +6,8 @@ from pydantic import BaseModel
 app = FastAPI(title="ARIA Scan API")
 
 API_TOKEN = os.environ.get("ARIA_API_TOKEN")
+print("ARIA_API_TOKEN configured:", bool(API_TOKEN))
+print("ARIA_API_TOKEN length:", len(API_TOKEN) if API_TOKEN else 0)
 
 
 class Measurement(BaseModel):
