@@ -6,9 +6,6 @@ from pydantic import BaseModel
 app = FastAPI(title="ARIA Scan API")
 
 API_TOKEN = os.environ.get("ARIA_API_TOKEN")
-print("ARIA_API_TOKEN configured:", bool(API_TOKEN))
-print("ARIA_API_TOKEN length:", len(API_TOKEN) if API_TOKEN else 0)
-
 
 class Measurement(BaseModel):
     device_id: str
@@ -31,6 +28,10 @@ def create_measurement(
     authorization: str | None = Header(default=None),
 ):
     expected_token = f"Bearer {API_TOKEN}"
+    print("Authorization received:", authorization is not None)
+print("Authorization length:", len(authorization) if authorization else 0)
+print("Expected auth length:", len(expected_token))
+print("Authorization matches:", authorization == expected_token)
 
     if not API_TOKEN:
         raise HTTPException(
