@@ -1,11 +1,15 @@
 import os
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 app = FastAPI(title="ARIA Scan API")
 
 API_TOKEN = os.environ.get("ARIA_API_TOKEN")
+
+security = HTTPBearer()
+
 
 class Measurement(BaseModel):
     device_id: str
@@ -25,22 +29,15 @@ def root():
 @app.post("/api/measurements")
 def create_measurement(
     measurement: Measurement,
-    authorization: str | None = Header(default=None),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
 ):
-    expected_token = f"Bearer {API_TOKEN}"
-    
-    print("Authorization received:", authorization is not None)
-    print("Authorization length:", len(authorization) if authorization else 0)
-    print("Expected auth length:", len(expected_token))
-    print("Authorization matches:", authorization == expected_token)
-
     if not API_TOKEN:
         raise HTTPException(
             status_code=500,
             detail="Server API token is not configured",
         )
 
-    if authorization != expected_token:
+    if credentials.credentials != API_TOKEN:
         raise HTTPException(
             status_code=401,
             detail="Invalid API token",
