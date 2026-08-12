@@ -1,7 +1,11 @@
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="ARIA Scan API")
+
+API_TOKEN = os.environ.get("ARIA_API_TOKEN")
 
 
 class Measurement(BaseModel):
@@ -20,7 +24,24 @@ def root():
 
 
 @app.post("/api/measurements")
-def create_measurement(measurement: Measurement):
+def create_measurement(
+    measurement: Measurement,
+    authorization: str | None = Header(default=None),
+):
+    expected_token = f"Bearer {API_TOKEN}"
+
+    if not API_TOKEN:
+        raise HTTPException(
+            status_code=500,
+            detail="Server API token is not configured",
+        )
+
+    if authorization != expected_token:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API token",
+        )
+
     print("=== ARIA Measurement ===")
     print(f"Device: {measurement.device_id}")
     print(f"PM2.5: {measurement.pm25}")
@@ -31,5 +52,5 @@ def create_measurement(measurement: Measurement):
     return {
         "success": True,
         "message": "Measurement received",
-        "data": measurement
+        "data": measurement,
     }

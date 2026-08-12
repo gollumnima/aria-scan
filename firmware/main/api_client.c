@@ -51,6 +51,19 @@ void api_client_send_measurement(air_measurement_t measurement)
         "Content-Type",
         "application/json");
 
+    char auth_header[256];
+
+    snprintf(
+        auth_header,
+        sizeof(auth_header),
+        "Bearer %s",
+        CONFIG_ARIA_API_TOKEN);
+
+    esp_http_client_set_header(
+        client,
+        "Authorization",
+        auth_header);
+
     esp_http_client_set_post_field(
         client,
         json,

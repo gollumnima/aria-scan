@@ -17,4 +17,9 @@ config ARIA_API_URL
     help
         Backend API endpoint for ARIA Scan measurements.
 
+config ARIA_API_TOKEN
+    string "ARIA API Token"
+    help
+        Authentication token for the ARIA Scan backend API.
+
 endmenu
