@@ -8,6 +8,4 @@ idf_component_register(
         "api_client.c"
         "time_sync.c"
     INCLUDE_DIRS "."
-    EMBED_TXTFILES
-        "render_ca.pem"
 )

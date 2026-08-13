@@ -1,18 +1,18 @@
 #include "api_client.h"
-
 #include <stdio.h>
 #include <string.h>
-
 #include "esp_http_client.h"
 #include "esp_log.h"
 
 #define API_URL CONFIG_ARIA_API_URL
+#define API_TOKEN CONFIG_ARIA_API_TOKEN
 
 static const char *TAG = "ARIA_API";
 
 void api_client_send_measurement(air_measurement_t measurement)
 {
     char json[256];
+    char auth_header[256];
 
     snprintf(
         json,
@@ -28,6 +28,12 @@ void api_client_send_measurement(air_measurement_t measurement)
         measurement.pm10,
         measurement.temperature,
         measurement.humidity);
+
+    snprintf(
+        auth_header,
+        sizeof(auth_header),
+        "Bearer %s",
+        API_TOKEN);
 
     esp_http_client_config_t config = {
         .url = API_URL,
@@ -50,14 +56,6 @@ void api_client_send_measurement(air_measurement_t measurement)
         client,
         "Content-Type",
         "application/json");
-
-    char auth_header[256];
-
-    snprintf(
-        auth_header,
-        sizeof(auth_header),
-        "Bearer %s",
-        CONFIG_ARIA_API_TOKEN);
 
     esp_http_client_set_header(
         client,
