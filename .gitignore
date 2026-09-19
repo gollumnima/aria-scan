@@ -36,6 +36,9 @@ Desktop.ini
 
 # Logs
 *.log
+/log/*.csv
+/log/*.pid
+/log/*.lock
 
 # Temporary files
 *.tmp
