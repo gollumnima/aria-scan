@@ -1,6 +1,7 @@
 #ifndef TIME_SYNC_H
 #define TIME_SYNC_H
+#include <stdbool.h>
 
-void time_sync_start(void);
+bool time_sync_start(void);
 
 #endif

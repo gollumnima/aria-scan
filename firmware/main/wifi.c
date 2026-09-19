@@ -39,6 +39,7 @@ static void wifi_event_handler(
             (wifi_event_sta_disconnected_t *)event_data;
 
         ESP_LOGW(TAG, "Disconnected. reason=%d", disconnected->reason);
+        xEventGroupClearBits(wifi_event_group, WIFI_CONNECTED_BIT);
 
         if (retry_count < MAX_RETRY)
         {
@@ -56,6 +57,8 @@ static void wifi_event_handler(
             xEventGroupSetBits(
                 wifi_event_group,
                 WIFI_FAIL_BIT);
+            // Continue reconnecting even after the initial wait reports failure.
+            esp_wifi_connect();
         }
     }
 
@@ -72,11 +75,18 @@ static void wifi_event_handler(
             IP2STR(&event->ip_info.ip));
 
         retry_count = 0;
+        xEventGroupClearBits(wifi_event_group, WIFI_FAIL_BIT);
 
         xEventGroupSetBits(
             wifi_event_group,
             WIFI_CONNECTED_BIT);
     }
+}
+
+bool wifi_is_connected(void)
+{
+    return wifi_event_group != NULL &&
+           (xEventGroupGetBits(wifi_event_group) & WIFI_CONNECTED_BIT) != 0;
 }
 
 void wifi_init(void)
@@ -119,6 +129,14 @@ void wifi_init(void)
         },
     };
 
+    const bool enterprise = strlen(CONFIG_ARIA_WIFI_USERNAME) > 0;
+    if (!enterprise)
+    {
+        memcpy(wifi_config.sta.password,
+               CONFIG_ARIA_WIFI_PASSWORD,
+               sizeof(CONFIG_ARIA_WIFI_PASSWORD) - 1);
+    }
+
     ESP_ERROR_CHECK(
         esp_wifi_set_mode(WIFI_MODE_STA));
 
@@ -127,31 +145,34 @@ void wifi_init(void)
             WIFI_IF_STA,
             &wifi_config));
 
-    // WPA2-Enterprise / EAP 자격정보
-    ESP_ERROR_CHECK(
-        esp_eap_client_set_identity(
-            (const unsigned char *)CONFIG_ARIA_WIFI_USERNAME,
-            strlen(CONFIG_ARIA_WIFI_USERNAME)));
+    if (enterprise)
+    {
+        // WPA2-Enterprise / EAP 자격정보
+        ESP_ERROR_CHECK(
+            esp_eap_client_set_identity(
+                (const unsigned char *)CONFIG_ARIA_WIFI_USERNAME,
+                strlen(CONFIG_ARIA_WIFI_USERNAME)));
 
-    ESP_ERROR_CHECK(
-        esp_eap_client_set_username(
-            (const unsigned char *)CONFIG_ARIA_WIFI_USERNAME,
-            strlen(CONFIG_ARIA_WIFI_USERNAME)));
+        ESP_ERROR_CHECK(
+            esp_eap_client_set_username(
+                (const unsigned char *)CONFIG_ARIA_WIFI_USERNAME,
+                strlen(CONFIG_ARIA_WIFI_USERNAME)));
 
-    ESP_ERROR_CHECK(
-        esp_eap_client_set_password(
-            (const unsigned char *)CONFIG_ARIA_WIFI_PASSWORD,
-            strlen(CONFIG_ARIA_WIFI_PASSWORD)));
+        ESP_ERROR_CHECK(
+            esp_eap_client_set_password(
+                (const unsigned char *)CONFIG_ARIA_WIFI_PASSWORD,
+                strlen(CONFIG_ARIA_WIFI_PASSWORD)));
 
-    ESP_ERROR_CHECK(
-        esp_wifi_sta_enterprise_enable());
+        ESP_ERROR_CHECK(
+            esp_wifi_sta_enterprise_enable());
+    }
 
     ESP_ERROR_CHECK(
         esp_wifi_start());
 
     ESP_LOGI(
         TAG,
-        "Connecting to WPA2-Enterprise Wi-Fi: %s",
+        "Connecting to Wi-Fi: %s",
         CONFIG_ARIA_WIFI_SSID);
 
     EventBits_t bits =

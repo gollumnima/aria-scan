@@ -22,4 +22,9 @@ config ARIA_API_TOKEN
     help
         Authentication token for the ARIA Scan backend API.
 
+config ARIA_API_INTERVAL_SECONDS
+    int "Measurement upload interval (seconds)"
+    range 5 3600
+    default 30
+
 endmenu

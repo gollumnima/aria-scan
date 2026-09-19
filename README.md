@@ -30,6 +30,26 @@ ARIA Scan은 크게 두 환경으로 구성되어 있습니다.
 ```powershell
 deactivate
 ```
+ 
+### macOS에서 가상환경 (권장)
+
+터미널(zsh, bash 등)에서 프로젝트 루트 또는 `backend/` 디렉터리로 이동한 뒤 다음을 실행합니다.
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+활성화되면 터미널 프롬프트에 `.venv`가 표시됩니다.
+
+가상환경 종료는 다음을 사용합니다.
+
+```bash
+deactivate
+```
 
 ---
 
@@ -73,6 +93,32 @@ ESP-IDF v6.0.2
 cd firmware
 ```
 
+### macOS에서 ESP-IDF 설치 및 활성화 (간단 가이드)
+
+ESP-IDF는 macOS에서 공식 설치 스크립트를 사용해 설치하는 것이 편리합니다. 예시(ESP-IDF v6.0.2):
+
+```bash
+# esp 디렉터리 생성
+mkdir -p $HOME/esp
+cd $HOME/esp
+# v6.0.2 태그로 클론 (원하는 버전으로 변경)
+git clone -b v6.0.2 --recursive https://github.com/espressif/esp-idf.git
+cd esp-idf
+./install.sh
+```
+
+설치가 완료되면 프로젝트의 `firmware/` 작업 터미널에서 ESP-IDF 환경을 활성화합니다.
+
+```bash
+cd /path/to/aria-scan/firmware
+. $HOME/esp/esp-idf/export.sh
+idf.py --version
+```
+
+정상적으로 활성화되면 `ESP-IDF v6.0.2`와 같은 버전 정보가 출력됩니다.
+
+참고: 설치 스크립트는 권한 요청 또는 추가 패키지 설치를 요구할 수 있습니다. 자세한 설치 옵션은 ESP-IDF 공식 문서를 참고하세요.
+
 ### 설정 변경
 
 ```powershell
@@ -102,6 +148,42 @@ idf.py -p COM3 flash monitor
 ```text
 Ctrl + ]
 ```
+
+### 플래시 — 플랫폼별 요약
+
+플래시/모니터 작업의 기본 명령은 동일하지만 플랫폼별 환경 활성화, 포트 이름, 드라이버, 권한이 다릅니다.
+
+- macOS
+
+```bash
+# ESP-IDF 환경 활성화
+. $HOME/esp/esp-idf/export.sh
+
+# firmware 디렉터리로 이동
+cd /path/to/aria-scan/firmware
+
+# 빌드
+idf.py build
+
+# 포트 확인
+ls /dev/tty.* /dev/cu.*
+
+# 플래시 + 모니터
+idf.py -p /dev/tty.usbserial-XXXX flash monitor
+```
+
+주의: macOS에서 포트 이름은 `/dev/tty.*` 또는 `/dev/cu.*` 형태입니다. CH340/CP210x 같은 USB-serial 드라이버가 필요할 수 있고, 권한 문제로 `sudo`가 요구될 수 있습니다.
+
+- Windows (PowerShell)
+
+```powershell
+& "C:\esp\v6.0.2\esp-idf\export.ps1"
+cd firmware
+idf.py build
+idf.py -p COM3 flash monitor
+```
+
+주의: Windows에서는 포트가 `COM#` 형식이며, 장치 관리자에서 포트를 확인하세요. 드라이버는 제조사 지침에 따라 설치합니다.
 
 ---
 

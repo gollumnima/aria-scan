@@ -1,10 +1,18 @@
 #include "wifi.h"
-#include "time_sync.h"
-#include "mock_sensor.h"
+#include "pms5003t.h"
 #include "api_client.h"
 
 #include "esp_err.h"
 #include "nvs_flash.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static void wifi_task(void *arg)
+{
+    (void)arg;
+    wifi_init();
+    vTaskDelete(NULL);
+}
 
 void app_main(void)
 {
@@ -18,16 +26,10 @@ void app_main(void)
     }
 
     ESP_ERROR_CHECK(ret);
+    ESP_ERROR_CHECK(api_client_start());
 
-    // 1. 회사 Wi-Fi 연결
-    wifi_init();
-
-    // 2. 인터넷 시간 동기화
-    time_sync_start();
-
-    // 3. 가짜 공기질 데이터 생성
-    air_measurement_t measurement = mock_sensor_read();
-
-    // 4. ARIA 백엔드로 HTTPS POST
-    api_client_send_measurement(measurement);
+    // Sensor output continues even when Wi-Fi is unavailable.
+    ESP_ERROR_CHECK(xTaskCreate(wifi_task, "wifi_connect", 4096, NULL, 5, NULL)
+                    == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
+    pms5003t_run();
 }
